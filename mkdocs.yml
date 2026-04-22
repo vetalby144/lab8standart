@@ -1,0 +1,32 @@
+site_name: OrderFlow Documentation
+site_description: Documentation as Code repository for the OrderFlow system
+docs_dir: docs
+site_dir: site
+theme:
+  name: mkdocs
+nav:
+  - Home: index.md
+  - Architecture:
+      - SSD: architecture/SSD.md
+      - SDD: architecture/SDD.md
+      - ISD: architecture/ISD.md
+  - Quality:
+      - Test Strategy: quality/test-strategy.md
+      - Test Cases: quality/test-cases.md
+      - Traceability Matrix: quality/traceability-matrix.md
+  - API:
+      - Overview: api/README.md
+  - Developer:
+      - Onboarding: developer/onboarding.md
+  - Governance:
+      - Single Source of Truth: governance/single-source-of-truth.md
+      - Update Rules: governance/update-rules.md
+      - Versioning Policy: governance/versioning-policy.md
+  - Automation:
+      - CI/CD for Docs: ci-cd-docs.md
+  - Control Questions: control_questions.md
+markdown_extensions:
+  - tables
+  - admonition
+  - toc:
+      permalink: true

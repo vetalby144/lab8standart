@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR;
+  graph [pad="0.2", nodesep="0.6", ranksep="0.8", bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#f8fafc", color="#cbd5e1"];
+  edge [color="#64748b", fontname="Arial", fontsize=10];
+
+  ui [label="Web UI (SPA)", fillcolor="#dbeafe", color="#93c5fd"];
+  api [label="API Layer", fillcolor="#e2e8f0"];
+  auth [label="Auth Module"];
+  orders [label="Order Module"];
+  payments [label="Payment Module"];
+  dashboard [label="Dashboard Module"];
+  worker [label="Notification Worker", fillcolor="#fef3c7", color="#fcd34d"];
+  db [label="PostgreSQL", fillcolor="#dcfce7", color="#86efac"];
+  redis [label="Redis", fillcolor="#fee2e2", color="#fca5a5"];
+
+  ui -> api [label="HTTPS / REST"];
+  api -> auth;
+  api -> orders;
+  api -> payments;
+  api -> dashboard;
+  orders -> db;
+  payments -> db;
+  dashboard -> db;
+  api -> redis [label="cache / rate limit"];
+  orders -> worker [label="domain events"];
+  payments -> worker [label="payment events"];
+  worker -> db [label="audit / notifications"];
+}

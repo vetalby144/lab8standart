@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  title: OrderFlow Internal API
+  version: 1.0.0
+  description: >-
+    Canonical REST contract for the OrderFlow documentation repository.
+    This file is the Single Source of Truth for endpoint structure, DTOs and responses.
+servers:
+  - url: https://orderflow.example.internal
+    description: Internal production endpoint
+tags:
+  - name: Auth
+  - name: Orders
+  - name: Payments
+  - name: Dashboard
+paths:
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate user by email and password
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Invalid credentials
+  /api/v1/orders:
+    get:
+      tags: [Orders]
+      summary: Get orders list with filters
+      operationId: listOrders
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+        - in: query
+          name: managerId
+          schema:
+            type: string
+        - in: query
+          name: dateFrom
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: dateTo
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Filtered orders list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrdersListResponse'
+    post:
+      tags: [Orders]
+      summary: Create new order
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '422':
+          description: Validation error
+  /api/v1/orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Orders]
+      summary: Get order details
+      operationId: getOrderById
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Order not found
+    patch:
+      tags: [Orders]
+      summary: Update editable order data
+      operationId: updateOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderUpdateRequest'
+      responses:
+        '200':
+          description: Order updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Order cannot be edited in current state
+  /api/v1/orders/{orderId}/status:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      summary: Change order status according to policy
+      operationId: changeOrderStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+      responses:
+        '200':
+          description: Status changed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Invalid status transition
+  /api/v1/orders/{orderId}/payments:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Payments]
+      summary: Register payment for order
+      operationId: registerPayment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentCreateRequest'
+      responses:
+        '201':
+          description: Payment registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+  /api/v1/orders/{orderId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      summary: Cancel order before shipment
+      operationId: cancelOrder
+      responses:
+        '200':
+          description: Order cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Order cannot be cancelled in current state
+  /api/v1/dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: Get dashboard metrics
+      operationId: getDashboardSummary
+      responses:
+        '200':
+          description: Aggregated dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+components:
+  parameters:
+    OrderId:
+      in: path
+      name: orderId
+      required: true
+      schema:
+        type: string
+      description: Unique order identifier
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    AuthResponse:
+      type: object
+      required: [token, role, fullName]
+      properties:
+        token:
+          type: string
+        role:
+          type: string
+          enum: [sales_manager, warehouse_operator, admin]
+        fullName:
+          type: string
+    OrderStatus:
+      type: string
+      enum: [NEW, PROCESSING, PAID, SHIPPED, DELIVERED, CANCELLED]
+    PaymentStatus:
+      type: string
+      enum: [UNPAID, PARTIALLY_PAID, PAID]
+    OrderItemInput:
+      type: object
+      required: [sku, name, quantity, unitPrice]
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+        unitPrice:
+          type: number
+          format: float
+          minimum: 0
+    OrderItem:
+      allOf:
+        - $ref: '#/components/schemas/OrderItemInput'
+        - type: object
+          properties:
+            lineTotal:
+              type: number
+              format: float
+    OrderCreateRequest:
+      type: object
+      required: [customerName, customerPhone, items]
+      properties:
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+    OrderUpdateRequest:
+      type: object
+      properties:
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+    StatusChangeRequest:
+      type: object
+      required: [toStatus]
+      properties:
+        toStatus:
+          $ref: '#/components/schemas/OrderStatus'
+    PaymentCreateRequest:
+      type: object
+      required: [amount, method, reference]
+      properties:
+        amount:
+          type: number
+          format: float
+          minimum: 0.01
+        method:
+          type: string
+          enum: [cash, card, bank_transfer]
+        reference:
+          type: string
+    Payment:
+      type: object
+      required: [id, orderId, amount, method, reference, paidAt]
+      properties:
+        id:
+          type: string
+        orderId:
+          type: string
+        amount:
+          type: number
+          format: float
+        method:
+          type: string
+        reference:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+    Order:
+      type: object
+      required:
+        - id
+        - orderNumber
+        - customerName
+        - customerPhone
+        - status
+        - paymentStatus
+        - totalAmount
+        - items
+      properties:
+        id:
+          type: string
+        orderNumber:
+          type: string
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        totalAmount:
+          type: number
+          format: float
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+    OrdersListResponse:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        total:
+          type: integer
+    DashboardSummary:
+      type: object
+      required: [newOrders, paidOrders, shippedOrders, cancelledOrders]
+      properties:
+        newOrders:
+          type: integer
+        paidOrders:
+          type: integer
+        shippedOrders:
+          type: integer
+        cancelledOrders:
+          type: integer

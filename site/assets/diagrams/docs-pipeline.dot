@@ -1,0 +1,14 @@
+digraph G {
+  rankdir=LR;
+  graph [pad="0.2", nodesep="0.6", ranksep="0.8", bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#f8fafc", color="#cbd5e1"];
+  edge [color="#64748b", fontname="Arial", fontsize=10];
+
+  push [label="Push / PR", fillcolor="#dbeafe", color="#93c5fd"];
+  validate [label="Validate OpenAPI YAML", fillcolor="#fef3c7", color="#fcd34d"];
+  build [label="Build MkDocs Site", fillcolor="#e2e8f0"];
+  artifact [label="Upload site/ artifact", fillcolor="#dcfce7", color="#86efac"];
+  deploy [label="Deploy to GitHub Pages", fillcolor="#ede9fe", color="#c4b5fd"];
+
+  push -> validate -> build -> artifact -> deploy;
+}

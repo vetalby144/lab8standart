@@ -1,0 +1,26 @@
+digraph G {
+  rankdir=LR;
+  graph [pad="0.2", nodesep="0.7", ranksep="0.8", bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#f8fafc", color="#cbd5e1"];
+  edge [color="#64748b", fontname="Arial", fontsize=10];
+
+  browser [label="User Browser", fillcolor="#dbeafe", color="#93c5fd"];
+  lb [label="Load Balancer / Nginx", fillcolor="#e2e8f0"];
+  fe [label="Frontend Container", fillcolor="#dcfce7", color="#86efac"];
+  be [label="Backend Container", fillcolor="#dcfce7", color="#86efac"];
+  worker [label="Worker Container", fillcolor="#fef3c7", color="#fcd34d"];
+  db [label="PostgreSQL", fillcolor="#fee2e2", color="#fca5a5"];
+  redis [label="Redis", fillcolor="#fee2e2", color="#fca5a5"];
+  mon [label="Monitoring / Alerts", fillcolor="#ede9fe", color="#c4b5fd"];
+  backup [label="Backup Storage", fillcolor="#ede9fe", color="#c4b5fd"];
+
+  browser -> lb [label="HTTPS"];
+  lb -> fe;
+  lb -> be;
+  be -> db;
+  be -> redis;
+  be -> worker [label="jobs"];
+  worker -> db;
+  be -> mon;
+  db -> backup;
+}

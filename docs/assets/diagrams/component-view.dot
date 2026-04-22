@@ -1,0 +1,17 @@
+digraph G {
+  rankdir=TB;
+  graph [pad="0.2", nodesep="0.5", ranksep="0.6", bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#f8fafc", color="#cbd5e1"];
+  edge [color="#64748b", arrowsize=0.8];
+
+  controller [label="Controllers / Routes", fillcolor="#dbeafe", color="#93c5fd"];
+  services [label="Application Services", fillcolor="#e2e8f0"];
+  domain [label="Domain Rules / Policies", fillcolor="#fef3c7", color="#fcd34d"];
+  repo [label="Repositories", fillcolor="#dcfce7", color="#86efac"];
+  infra [label="DB / Cache / Queue", fillcolor="#fee2e2", color="#fca5a5"];
+
+  controller -> services;
+  services -> domain;
+  services -> repo;
+  repo -> infra;
+}
